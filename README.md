@@ -234,7 +234,6 @@ data availability, model convergence, and R package versions.
 The code in this repository is shared for academic reproducibility
 purposes. If you use it, please cite the paper:
 
-> Aldieri L., Amendola A. & Candila V. (2026),
 > "ESG-Based Global Minimum Variance Portfolios: Evidence from
 > Allocation Weights, Performance Metrics, and Stochastic Dominance",
 > *Applied Stochastic Models in Business and Industry*.
