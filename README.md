@@ -7,7 +7,7 @@ output:
 
 ## ESG-Based Global Minimum Variance Portfolios: Evidence from Allocation Weights, Performance Metrics, and Stochastic Dominance
 
-Aldieri L., Amendola A. & Candila V. (2026),  
+Candila V. (2026),  
 *Applied Stochastic Models in Business and Industry.*
 
 ---
