@@ -7,14 +7,14 @@ output:
 
 ## ESG-Based Global Minimum Variance Portfolios: Evidence from Allocation Weights, Performance Metrics, and Stochastic Dominance
 
-Candila V. (2026),  
+Aldieri L., Amendola A. and V. Candila (2026),  
 *Applied Stochastic Models in Business and Industry.*
 
 ---
 
 ## 📅 Assembly Date and Contact
 
-**Package assembled:** 9 December 2026  
+**Package assembled:** 23 December 2026  
 **Contact:** Vincenzo Candila — vcandila@unisa.it  
 *(Please reach out for any questions about the code or data)*
 
@@ -215,8 +215,11 @@ with an Intel(R) Core(TM) i7-14700K @ 3.40 GHz
 
 | Stage | Approximate runtime per year |
 |-------|------------------------------|
-| Baseline portfolio simulations (10,000 iterations) | 21–22 hours |
-| Robustness portfolio simulations (5,000 iterations) | 10–11 hours |
+| Baseline portfolio simulations (10,000 iterations) | 48–50 hours |
+| Robustness portfolio simulations (5,000 iterations) | 30–33 hours |
+
+The reported runtimes refer to the simultaneous execution of ten
+independent R sessions, one for each year (2015–2024).
 
 Each simulation iteration involves the estimation of four cDCC models
 and the computation of the corresponding GMV portfolios.
@@ -234,7 +237,7 @@ data availability, model convergence, and R package versions.
 The code in this repository is shared for academic reproducibility
 purposes. If you use it, please cite the paper:
 
-> Candila V. (2026),
+> Aldieri L., Amendola A. and V. Candila (2026),
 > "ESG-Based Global Minimum Variance Portfolios: Evidence from
 > Allocation Weights, Performance Metrics, and Stochastic Dominance",
 > *Applied Stochastic Models in Business and Industry*.

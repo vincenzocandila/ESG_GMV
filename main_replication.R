@@ -493,119 +493,158 @@ End
 
 #### Static analysis
 
-# Compare the average portfolio weights assigned to the
-# three ESG categories within the Fully Balanced GMV portfolio.
-#
-# Pairwise comparisons are based on intercept-only regressions
-# of daily weight differences, using HAC standard errors.
+# Univariate conditional variance specification:
+# "sGARCH"   : baseline analysis
+# "gjrGARCH" : robustness analysis
 
-opt_weights_list <- opt_weights_gmv_full
+univ_model <- "sGARCH"
+
+# Reference years
+years <- 2015:2024
 
 # Significance level
 alpha <- 0.05
 
-# Initialize the classification vector
-labels <- character(length(opt_weights_list))
+for (year in years) {
 
-for (i in seq_along(opt_weights_list)) {
+  #### Load results
 
-  mat <- opt_weights_list[[i]]
+  filename <- file.path(
+    "Results",
+    paste0("est_", univ_model, "_", year, ".RData")
+  )
 
-  # Extract daily portfolio weights by ESG category
-  x1 <- mat[, "Low"]     # Leader
-  x2 <- mat[, "Medium"]  # Average
-  x3 <- mat[, "High"]    # Laggard
-
-
-  # Pairwise comparison: Leader vs Average
-  reg_l_m <- lm(x1 - x2 ~ 1)
-  test_l_m <- coeftest(reg_l_m, vcov. = vcovHAC)
-
-  beta_l_m <- test_l_m[1, 1]
-  pval_l_m <- test_l_m[1, 4]
+  load(filename)
 
 
-  # Pairwise comparison: Leader vs Laggard
-  reg_l_h <- lm(x1 - x3 ~ 1)
-  test_l_h <- coeftest(reg_l_h, vcov. = vcovHAC)
+  # Compare the average portfolio weights assigned to the
+  # three ESG categories within the Fully Balanced GMV portfolio.
+  #
+  # Pairwise comparisons are based on intercept-only regressions
+  # of daily weight differences, using HAC standard errors.
 
-  beta_l_h <- test_l_h[1, 1]
-  pval_l_h <- test_l_h[1, 4]
+  opt_weights_list <- opt_weights_gmv_full
+
+  # Initialize the classification vector
+  labels <- character(length(opt_weights_list))
+
+  for (i in seq_along(opt_weights_list)) {
+
+    mat <- opt_weights_list[[i]]
+
+    # Extract daily portfolio weights by ESG category
+    x1 <- mat[, "Low"]     # Leader
+    x2 <- mat[, "Medium"]  # Average
+    x3 <- mat[, "High"]    # Laggard
 
 
-  # Pairwise comparison: Average vs Laggard
-  reg_m_h <- lm(x2 - x3 ~ 1)
-  test_m_h <- coeftest(reg_m_h, vcov. = vcovHAC)
+    # Pairwise comparison: Leader vs Average
+    reg_l_m <- lm(x1 - x2 ~ 1)
+    test_l_m <- coeftest(reg_l_m, vcov. = vcovHAC)
 
-  beta_m_h <- test_m_h[1, 1]
-  pval_m_h <- test_m_h[1, 4]
+    beta_l_m <- test_l_m[1, 1]
+    pval_l_m <- test_l_m[1, 4]
 
 
-  # Classify each portfolio according to the ESG category
-  # receiving a significantly higher average weight
-  # than both other categories
+    # Pairwise comparison: Leader vs Laggard
+    reg_l_h <- lm(x1 - x3 ~ 1)
+    test_l_h <- coeftest(reg_l_h, vcov. = vcovHAC)
 
-  if (pval_l_m < alpha && beta_l_m > 0 &&
-      pval_l_h < alpha && beta_l_h > 0) {
+    beta_l_h <- test_l_h[1, 1]
+    pval_l_h <- test_l_h[1, 4]
 
-    labels[i] <- "Leader > others"
 
-  } else if (pval_l_m < alpha && beta_l_m < 0 &&
-             pval_m_h < alpha && beta_m_h > 0) {
+    # Pairwise comparison: Average vs Laggard
+    reg_m_h <- lm(x2 - x3 ~ 1)
+    test_m_h <- coeftest(reg_m_h, vcov. = vcovHAC)
 
-    labels[i] <- "Average > others"
+    beta_m_h <- test_m_h[1, 1]
+    pval_m_h <- test_m_h[1, 4]
 
-  } else if (pval_l_h < alpha && beta_l_h < 0 &&
-             pval_m_h < alpha && beta_m_h < 0) {
 
-    labels[i] <- "Laggard > others"
+    # Classify each portfolio according to the ESG category
+    # receiving a significantly higher average weight
+    # than both other categories
 
-  } else {
+    if (pval_l_m < alpha && beta_l_m > 0 &&
+        pval_l_h < alpha && beta_l_h > 0) {
 
-    labels[i] <- "No dominance"
+      labels[i] <- "Leader > others"
+
+    } else if (pval_l_m < alpha && beta_l_m < 0 &&
+               pval_m_h < alpha && beta_m_h > 0) {
+
+      labels[i] <- "Average > others"
+
+    } else if (pval_l_h < alpha && beta_l_h < 0 &&
+               pval_m_h < alpha && beta_m_h < 0) {
+
+      labels[i] <- "Laggard > others"
+
+    } else {
+
+      labels[i] <- "No dominance"
+
+    }
+
+
+    # Display progress
+    if (i %% 500 == 0 || i == length(opt_weights_list)) {
+
+      cat(sprintf(
+        "RQ1 | Static analysis | Year: %d | Model: %s | Portfolio: %d/%d\n",
+        year,
+        univ_model,
+        i,
+        length(opt_weights_list)
+      ))
+
+      flush.console()
+
+    }
 
   }
 
 
-  # Display progress
-  if (i %% 500 == 0 || i == length(opt_weights_list)) {
+  #### Summary of the classification results
 
-    cat(sprintf(
-      "RQ1 | Static analysis | Year: %d | Model: %s | Portfolio: %d/%d\n",
-      year,
-      univ_model,
-      i,
-      length(opt_weights_list)
-    ))
+  cat(sprintf("\nYear: %d | Model: %s\n", year, univ_model))
 
-    flush.console()
+  # Absolute frequencies
+  print(table(labels))
 
-  }
+  # Relative frequencies
+  print(prop.table(table(labels)))
+
+  # Percentage frequencies
+  print(round(prop.table(table(labels)) * 100, 2))
+
+
+  #### Save classification results
+
+  save(
+    labels,
+    file = file.path(
+      "Results",
+      paste0("labels_weights_", univ_model, "_", year, ".RData")
+    )
+  )
+
+  # Release memory before loading the next year
+  rm(opt_weights_list, opt_weights_gmv_full,
+     ret_gmv_full, var_gmv_full,
+     ret_gmv_low, var_gmv_low,
+     ret_gmv_medium, var_gmv_medium,
+     ret_gmv_high, var_gmv_high,
+     weights_gmv_full, weights_gmv_low,
+     weights_gmv_medium, weights_gmv_high)
+
+  invisible(gc())
 
 }
 
 
-#### Summary of the classification results
 
-# Absolute frequencies
-table(labels)
-
-# Relative frequencies
-prop.table(table(labels))
-
-# Percentage frequencies
-round(prop.table(table(labels)) * 100, 2)
-
-
-#### Save classification results
-
-save(
-  labels,
-  file = file.path(
-    "Results",
-    paste0("labels_weights_", univ_model, "_", year, ".RData")
-  )
-)
 
 ############################################################
 #### IMPORTANT: Repeat the annual analysis for each year
@@ -770,7 +809,7 @@ dev.off()
 # utility, and Sharpe ratio?
 
 # Portfolio performance is evaluated through three measures:
-# - Average annualized volatility
+# - Average mean conditional variance
 # - Annualized mean-variance utility
 # - Annualized Sharpe ratio
 #
@@ -828,7 +867,7 @@ performance <- lapply(results, function(res) {
 
 #### Pairwise comparisons of portfolio performance
 
-# Average annualized volatility
+# Average annualized variance
 t_tab_var <- pairwise_t_tests(
   performance, measure = "variance"
 )
@@ -856,6 +895,11 @@ table_2 <- rbind(
   t_tab_sharpe_ratio
 )
 
+# Rename ESG categories for presentation purposes
+rownames(table_2) <- gsub("Low", "Leader", rownames(table_2))
+rownames(table_2) <- gsub("Medium", "Average", rownames(table_2))
+rownames(table_2) <- gsub("High", "Laggard", rownames(table_2))
+
 table_2
 
 #### Save Table 2
@@ -874,6 +918,7 @@ save(
     )
   )
 )
+
 
 ############################################################
 #### RQ3: Stochastic dominance analysis
@@ -899,7 +944,7 @@ bins_size <- 0.5
 # Random seed for the stochastic dominance tests
 useed <- 1
 
-# Number of portfolios selected for the full-period analysis QQQ
+# Number of portfolios selected for the full-period analysis
 n_overall <- 10000
 
 # Random seed for full-period portfolio sampling
@@ -932,12 +977,24 @@ tab_fo <- sd_volatility$tab_fo
 
 colnames(tab_fo)[colnames(tab_fo) == "Full"] <- "Overall"
 
+rownames(tab_fo) <- gsub("Low", "Leader", rownames(tab_fo))
+rownames(tab_fo) <- gsub("Medium", "Average", rownames(tab_fo))
+rownames(tab_fo) <- gsub("High", "Laggard", rownames(tab_fo))
+
+
 
 #### Panel B: Second-Order Stochastic Dominance
 
 tab_so <- sd_volatility$tab_so
 
 colnames(tab_so)[colnames(tab_so) == "Full"] <- "Overall"
+
+rownames(tab_so) <- gsub("Low", "Leader", rownames(tab_so))
+rownames(tab_so) <- gsub("Medium", "Average", rownames(tab_so))
+rownames(tab_so) <- gsub("High", "Laggard", rownames(tab_so))
+
+round(tab_fo, 2)
+round(tab_so, 2)
 
 
 #### Combine panels
@@ -956,6 +1013,8 @@ table_3
 
 save(
   table_3,
+  tab_fo,
+  tab_so,
   years,
   univ_model,
   alpha,
@@ -994,10 +1053,6 @@ plot_ecdf_volatility(
   year = 2024,
   univ_model = univ_model
 )
-
-############################################################
-#### Robustness analysis
-############################################################
 
 ############################################################
 #### Robustness analysis
@@ -1497,6 +1552,11 @@ table_4 <- rbind(
   t_tab_sharpe_gjr_net
 
 )
+
+
+rownames(table_4) <- gsub("Low", "Leader", rownames(table_4))
+rownames(table_4) <- gsub("Medium", "Average", rownames(table_4))
+rownames(table_4) <- gsub("High", "Laggard", rownames(table_4))
 
 table_4
 
